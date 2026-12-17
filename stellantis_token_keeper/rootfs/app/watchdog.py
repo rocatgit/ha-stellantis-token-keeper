@@ -26,6 +26,7 @@ DOMAIN = "stellantis_vehicles"
 NOTIFICATION_ID = "stellantis_token_keeper"
 RELOAD_SETTLE_S = 45
 POST_REAUTH_SETTLE_S = 30
+REAUTH_COOLDOWN_S = 24 * 3600
 MAX_FLOW_STEPS = 12
 
 
@@ -39,6 +40,7 @@ class Watchdog:
         self._ha = ha
         self._status = status
         self._wake = asyncio.Event()
+        self._reauth_blocked_until = 0.0
 
     def trigger(self) -> None:
         """Run a check now (e.g. from the HTTP API)."""
@@ -125,11 +127,15 @@ class Watchdog:
             return False, "re-authentication needed but no credentials configured"
         if self._settings.dry_run:
             return False, f"[dry-run] would re-authenticate (state={state}, flow={'yes' if flow else 'no'})"
+        remaining = self._reauth_blocked_until - time.monotonic()
+        if remaining > 0:
+            return False, f"re-authentication paused for {remaining / 3600:.1f} h after a failed attempt"
 
         try:
             await self._reauth(entry_id, flow)
         except (ReauthError, HaApiError) as err:
             _LOGGER.error("Re-authentication failed: %s", err)
+            self._reauth_blocked_until = time.monotonic() + REAUTH_COOLDOWN_S
             self._status.reauth_result(False, str(err))
             return False, f"re-authentication failed: {err}"
 
@@ -139,6 +145,7 @@ class Watchdog:
         if state == "loaded":
             self._status.reauth_result(True, "re-authenticated")
             return True, "re-authenticated, entry loaded"
+        self._reauth_blocked_until = time.monotonic() + REAUTH_COOLDOWN_S
         self._status.reauth_result(False, f"entry state after reauth: {state} {entry.get('reason')}")
         return False, f"re-authentication done but entry is {state}: {entry.get('reason')}"
 
