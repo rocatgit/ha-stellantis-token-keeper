@@ -19,6 +19,20 @@ from oauth_login import OauthBrowserError, fetch_oauth_code, redact
 
 _LOGGER = logging.getLogger(__name__)
 
+ALLOWED_OAUTH_HOSTS = {
+    "idpcvs.peugeot.com",
+    "idpcvs.citroen.com",
+    "idpcvs.driveds.com",
+    "idpcvs.opel.com",
+    "idpcvs.vauxhall.co.uk",
+}
+
+def _url_allowed(url: str) -> bool:
+    try:
+        parts = urlsplit(url)
+    except ValueError:
+        return False
+    return parts.scheme == "https" and (parts.hostname or "").lower() in ALLOWED_OAUTH_HOSTS
 
 def _locale_from_url(url: str) -> str | None:
     try:
