@@ -95,8 +95,10 @@ class LoginWorker:
         password = payload.get("password")
         if not url or not email or not password:
             return self._error("Missing required params (url, email, password)", 400)
-        _LOGGER.info("Login request for %s at %s", email, redact(url))
-        try:
+        if not isinstance(url, str) or not _url_allowed(url):
+            _LOGGER.warning("Rejected login request for non-Stellantis URL: %s", redact(str(url))[:200])
+            return self._error("URL not allowed", 400)
+        _LOGGER.info("Login request at %s", redact(url))try:
             code = await self.get_code(url, email, password)
         except OauthBrowserError as err:
             _LOGGER.warning("Login failed: %s", err)
