@@ -13,10 +13,6 @@ homeassistant_api: true
 watchdog: "http://[HOST]:[PORT:3000]/health"
 services:
   - mqtt:want
-ports:
-  3000/tcp: 3000
-ports_description:
-  3000/tcp: "Login worker API. Use http://<ha-ip>:3000 as 'Login service URL' in the integration."
 options:
   email: ""
   password: ""
