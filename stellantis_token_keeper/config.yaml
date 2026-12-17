@@ -1,5 +1,5 @@
 name: "Stellantis Token Keeper"
-version: "0.1.4"
+version: "0.1.5"
 slug: "stellantis_token_keeper"
 description: "Self-hosted OAuth login worker and automatic re-authentication for the Stellantis Vehicles integration"
 url: "https://github.com/MarkusReuter/ha-stellantis-token-keeper"
@@ -10,7 +10,7 @@ init: false
 startup: services
 boot: auto
 homeassistant_api: true
-watchdog: "http://[HOST]:[PORT:3000]/health"
+watchdog: "http://[HOST]:3000/health"
 services:
   - mqtt:want
 options:
