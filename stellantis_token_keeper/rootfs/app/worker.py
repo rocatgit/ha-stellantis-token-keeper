@@ -98,7 +98,8 @@ class LoginWorker:
         if not isinstance(url, str) or not _url_allowed(url):
             _LOGGER.warning("Rejected login request for non-Stellantis URL: %s", redact(str(url))[:200])
             return self._error("URL not allowed", 400)
-        _LOGGER.info("Login request at %s", redact(url))try:
+        _LOGGER.info("Login request at %s", redact(url))
+        try:
             code = await self.get_code(url, email, password)
         except OauthBrowserError as err:
             _LOGGER.warning("Login failed: %s", err)
